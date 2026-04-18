@@ -1,0 +1,200 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 0, 0, 0;
+  --background-start-rgb: 255, 255, 255;
+  --background-end-rgb: 255, 255, 255;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --foreground-rgb: 255, 255, 255;
+    --background-start-rgb: 17, 24, 39;
+    --background-end-rgb: 17, 24, 39;
+  }
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: linear-gradient(
+      to bottom,
+      transparent,
+      rgb(var(--background-end-rgb))
+    )
+    rgb(var(--background-start-rgb));
+}
+
+/* Chat widget styles */
+.chat-widget {
+  @apply fixed bottom-4 right-4 z-50;
+}
+
+.chat-bubble {
+  @apply w-14 h-14 rounded-full bg-primary-600 text-white flex items-center justify-center cursor-pointer shadow-lg hover:bg-primary-700 transition-all duration-200;
+}
+.chat-bubble svg {
+  flex-shrink: 0;
+}
+
+.chat-window {
+  @apply fixed bottom-20 right-4 w-96 bg-white rounded-lg shadow-2xl flex flex-col overflow-hidden border border-gray-200;
+  height: min(600px, calc(100vh - 5rem));
+  min-height: 400px;
+}
+
+/* Embed/demo: fill viewport height so input bar is never clipped; flex keeps messages scrollable */
+.chat-window-embed {
+  bottom: auto;
+  top: 1rem;
+  right: 1rem;
+  left: 1rem;
+  width: auto;
+  max-width: 24rem;
+  height: calc(100vh - 2rem);
+  min-height: 400px;
+  max-height: calc(100vh - 2rem);
+  margin-left: auto;
+}
+
+/* Message styles */
+.message {
+  @apply px-4 py-2 rounded-lg max-w-[80%] mb-2;
+}
+
+.message-user {
+  @apply bg-primary-600 text-white ml-auto;
+}
+
+.message-assistant {
+  @apply bg-gray-100 text-gray-800;
+}
+
+/* Typing indicator - sits below last message, not above */
+.typing-indicator {
+  @apply flex items-center gap-1.5 py-1;
+}
+
+.typing-dot {
+  @apply w-2 h-2 bg-primary-500 rounded-full animate-bounce;
+}
+
+.typing-dot:nth-child(1) { animation-delay: 0ms; }
+.typing-dot:nth-child(2) { animation-delay: 150ms; }
+.typing-dot:nth-child(3) { animation-delay: 300ms; }
+
+/* Voice call styles */
+.call-active {
+  @apply bg-green-500;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* Scrollbar styles */
+.chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+  background: #a1a1a1;
+}
+
+/* Shiny border for feature cards (selected / hover) */
+@keyframes shiny-border {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.shiny-border {
+  position: relative;
+  border-radius: 0.75rem;
+}
+.shiny-border::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(
+    90deg,
+    #93c5fd,
+    #bfdbfe,
+    #dbeafe,
+    #bfdbfe,
+    #93c5fd
+  );
+  background-size: 200% 200%;
+  animation: shiny-border 3s ease infinite;
+  opacity: 0.9;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+}
+.shiny-border > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Shiny blue border only on hover (for feature cards) */
+.shiny-border-hover {
+  position: relative;
+  border-radius: 0.75rem;
+}
+.shiny-border-hover::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  padding: 3px;
+  background: linear-gradient(
+    110deg,
+    #93c5fd,
+    #bfdbfe,
+    #dbeafe,
+    #bfdbfe,
+    #93c5fd
+  );
+  background-size: 300% 100%;
+  animation: shiny-border 2.5s ease-in-out infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.shiny-border-hover:hover::before,
+.shiny-border-hover:focus-visible::before {
+  opacity: 0.85;
+}
+.shiny-border-hover > * {
+  position: relative;
+  z-index: 1;
+}

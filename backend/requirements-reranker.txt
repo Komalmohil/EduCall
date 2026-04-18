@@ -1,0 +1,4 @@
+# Optional: RAG reranker (cross-encoder). Only needed when RAG_RERANKER_ENABLED_CHAT=true.
+# Installs PyTorch and sentence-transformers (~1GB+). Install after main requirements:
+#   pip install -r requirements-reranker.txt
+sentence-transformers>=2.2.0,<4
