@@ -50,7 +50,7 @@ export class LiveKitClient {
       })
 
       this.room.on(RoomEvent.ActiveSpeakersChanged, (speakers) => {
-        const aiSpeaking = speakers.some(s => s.identity === 'AI Agent')
+        const aiSpeaking = speakers.some(s => s.identity === 'EduCall Assistant' || s.identity === 'AI Agent')
         this.updateState({ 
           status: 'connected', 
           isMuted: this.room?.localParticipant?.isMicrophoneEnabled === false,

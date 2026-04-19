@@ -1,7 +1,7 @@
-"""Core conversation engine module."""
+"""Core package.
 
-from app.core.orchestrator import ConversationOrchestrator
-from app.core.state_machine import ConversationStateMachine
-from app.core.tools import get_conversation_tools
+Keep package init lightweight to avoid importing SQLAlchemy-only modules
+during Mongo-only startup paths.
+"""
 
-__all__ = ["ConversationOrchestrator", "ConversationStateMachine", "get_conversation_tools"]
+__all__ = []

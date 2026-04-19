@@ -5,38 +5,32 @@ python-multipart==0.0.6
 websockets==12.0
 
 # Database
-sqlalchemy==2.0.25
-asyncpg==0.29.0
-alembic==1.13.1
-pgvector==0.2.4
+motor==3.7.1
+pymongo==4.14.0
+dnspython==2.8.0
+mongomock-motor==0.0.36
+sqlalchemy[asyncio]==2.0.25
+aiosqlite==0.19.0
 
-# Redis
+# Redis (async client is redis.asyncio; aioredis is redundant with redis>=4.2)
 redis==5.0.1
-aioredis==2.0.1
 
-# Groq (ultra-fast LLM inference - 10x faster TTFT than OpenAI for voice)
+# Groq (voice LLM when VOICE_LLM_PROVIDER=groq)
 groq>=0.9.0
 
-# LLM and AI (aligned versions)
-langchain==0.1.16
-langchain-community==0.0.32
-langchain-openai==0.0.8
-langchain-experimental==0.0.55
+# LLM / embeddings
+openai>=1.12.0
+tiktoken>=0.5.0
 
-langchain-core==0.1.42
-langsmith==0.1.17
-langchain-text-splitters
-
-# Document Processing
+# Document processing
 pypdf==4.0.1
 python-docx==1.1.0
-unstructured==0.12.4
 beautifulsoup4==4.12.3
 lxml==5.1.0
+python-pptx==0.6.23
 
-# Voice and Audio
+# Voice and audio
 deepgram-sdk==3.1.0
-elevenlabs==0.2.27
 pydub==0.25.1
 numpy==1.26.3
 
@@ -49,51 +43,23 @@ twilio==8.13.0
 
 # HTTP and API
 httpx==0.26.0
-aiohttp==3.9.3
 requests==2.31.0
-# Pin chardet <6 so requests compatibility check passes (avoid "chardet/charset_normalizer doesn't match" warning)
-chardet>=3.0.2,<6.0.0
-
-# Storage
-minio==7.2.3
-boto3==1.34.34
 
 # Email
 aiosmtplib==3.0.1
 email-validator==2.1.1
 
-
 # Utilities
 pydantic==2.6.0
 pydantic-settings==2.1.0
-python-jose[cryptography]==3.3.0
-passlib[bcrypt]==1.7.4
 python-dotenv==1.0.1
 
-# Scheduling
-apscheduler==3.10.4
-pytz==2024.1
+# Google Calendar API
 google-api-python-client==2.111.0
 google-auth==2.27.0
 
 # Testing
 pytest==7.4.4
 pytest-asyncio==0.23.4
-httpx==0.26.0
-aiosqlite==0.19.0
 
-# Development
-black==24.1.1
-isort==5.13.2
-flake8==7.0.0
-
-python-pptx==0.6.23
-
-# RAG reranker (optional). Only needed if RAG_RERANKER_ENABLED_CHAT=true.
-# Installs PyTorch (~900MB+). For Docker, install separately to keep base image smaller:
-#   pip install -r requirements-reranker.txt
-# sentence-transformers>=2.2.0,<4
-
-#Keep aiosqlite only if you still want local SQLite fallback.
-asyncpg
-langfuse>=2.0,<3
+# RAG reranker (optional, large): see requirements-reranker.txt

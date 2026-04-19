@@ -262,7 +262,7 @@ async def _process_message_with_timeout(
     metadata: dict,
 ) -> None:
     """Run process_user_message with a timeout so we always respond under load (no silent hang)."""
-    from app.langfuse_ref import run_with_trace
+    from app.trace import run_with_trace
 
     trace_metadata = {
         "conversation_id": str(orchestrator.conversation.id),

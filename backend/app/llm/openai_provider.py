@@ -3,7 +3,6 @@
 import asyncio
 import json
 import logging
-import os
 import time
 from typing import List, Dict, Any, Optional, AsyncGenerator
 
@@ -16,251 +15,13 @@ from openai import AsyncOpenAI
 from app.llm.base import LLMProvider, LLMResponse, Message, ToolDefinition, ToolCall
 from app.config import settings
 
-try:
-    from langfuse import observe
-except ImportError:
-    try:
-        from langfuse.decorators import observe
-    except ImportError:
-        def observe(*args, **kwargs):
-            def decorator(f):
-                return f
-            return decorator
+def observe(*args, **kwargs):
+    """No-op decorator (Langfuse removed)."""
 
+    def decorator(f):
+        return f
 
-def _flush_langfuse_background() -> None:
-    """Flush Langfuse in a daemon thread so traces are sent soon without blocking (avoids adding latency on API errors)."""
-    try:
-        from app.langfuse_ref import get_langfuse_client, _flush_sync
-        import threading
-        c = get_langfuse_client()
-        if c is not None:
-            t = threading.Thread(target=_flush_sync, args=(c,), daemon=True)
-            t.start()
-    except Exception:
-        pass
-
-
-def _start_generation_span(name: str, model: Optional[str] = None):
-    """Start a Langfuse generation span with model set so cost can match (e.g. gpt-4-turbo-preview). Returns context manager or None."""
-    try:
-        from app.langfuse_ref import get_langfuse_client
-        client = get_langfuse_client()
-        if client is None:
-            return None
-        obs = getattr(client, "start_as_current_observation", None) or getattr(client, "trace", None)
-        if not obs:
-            return None
-        kwargs = {"as_type": "generation", "name": name}
-        if model:
-            kwargs["model"] = model
-        ctx = obs(**kwargs)
-        # Some SDK versions return StatefulTraceClient instead of a context manager
-        if not hasattr(ctx, "__enter__") or not hasattr(ctx, "__exit__"):
-            return None
-        return ctx
-    except Exception:
-        return None
-
-
-class _GenerationSpanContext:
-    """Context manager that yields the generation object when available so we can call gen.update() for usage/cost."""
-
-    def __init__(self, name: str, model: Optional[str] = None):
-        self._ctx = _start_generation_span(name, model)
-        self._gen = None
-
-    def __enter__(self):
-        if self._ctx is not None:
-            self._gen = self._ctx.__enter__()
-        return self._gen
-
-    def __exit__(self, *args):
-        if self._ctx is not None:
-            return self._ctx.__exit__(*args)
-        return False
-
-
-# USD per token for known models (so we can send cost_details and Langfuse shows cost even if model match fails)
-_LANGFUSE_COST_PER_TOKEN: Dict[str, tuple] = {
-    "gpt-4-turbo-preview": (1e-5, 3e-5),   # input, output
-    "gpt-4-turbo": (1e-5, 3e-5),
-    "gpt-4o": (2.5e-5, 1e-4),
-    "gpt-4o-mini": (1.5e-6, 6e-6),
-    "gpt-4": (3e-5, 6e-5),
-    "gpt-3.5-turbo": (5e-7, 1.5e-6),
-    "text-embedding-3-small": (1e-7, 0.0),
-    "text-embedding-3-large": (13e-8, 0.0),
-    "text-embedding-ada-002": (1e-7, 0.0),
-}
-
-
-def _cost_details_for_usage(model: Optional[str], usage: Optional[Dict[str, int]]) -> Optional[Dict[str, float]]:
-    """Compute cost_details (USD) for Langfuse from model + usage. Returns None if unknown model or no usage."""
-    if not usage:
-        return None
-    prompt = usage.get("prompt_tokens", 0) or usage.get("input", 0)
-    completion = usage.get("completion_tokens", 0) or usage.get("output", 0)
-    if prompt == 0 and completion == 0:
-        return None
-    model_key = (model or "").strip().lower()
-    for key, (in_p, out_p) in _LANGFUSE_COST_PER_TOKEN.items():
-        if key in model_key or model_key in key:
-            inp_cost = prompt * in_p
-            out_cost = completion * out_p
-            return {"input": inp_cost, "output": out_cost, "total": inp_cost + out_cost}
-    return None
-
-
-def _update_generation(
-    generation,
-    *,
-    model: Optional[str] = None,
-    usage: Optional[Dict[str, int]] = None,
-) -> None:
-    """Update a generation span with model, usage, and cost_details so Langfuse shows cost."""
-    if not hasattr(generation, "update"):
-        return
-    kwargs = {}
-    if model:
-        kwargs["model"] = model
-    if usage:
-        prompt = usage.get("prompt_tokens", 0)
-        completion = usage.get("completion_tokens", 0)
-        total = usage.get("total_tokens", 0) or (prompt + completion)
-        kwargs["usage_details"] = {
-            "prompt_tokens": prompt,
-            "completion_tokens": completion,
-            "total_tokens": total,
-            "input": prompt,
-            "output": completion,
-            "total": total,
-        }
-        cost = _cost_details_for_usage(model, usage)
-        if cost:
-            kwargs["cost_details"] = cost
-    if kwargs:
-        try:
-            generation.update(**kwargs)
-        except Exception:
-            pass
-
-
-def _build_usage_cost_kwargs(
-    model: Optional[str],
-    usage: Optional[Dict[str, int]],
-) -> Dict[str, Any]:
-    """Build usage_details and cost_details for Langfuse (OpenAI-compatible keys)."""
-    kwargs: Dict[str, Any] = {}
-    if model:
-        kwargs["model"] = model
-    if usage:
-        prompt = usage.get("prompt_tokens", 0) or usage.get("input", 0)
-        completion = usage.get("completion_tokens", 0) or usage.get("output", 0)
-        total = usage.get("total_tokens", 0) or (prompt + completion)
-        kwargs["usage_details"] = {
-            "input": prompt,
-            "output": completion,
-            "total": total,
-            "prompt_tokens": prompt,
-            "completion_tokens": completion,
-            "total_tokens": total,
-        }
-        cost = _cost_details_for_usage(model, usage)
-        if cost:
-            kwargs["cost_details"] = cost
-    return kwargs
-
-
-def _update_current_generation_usage(
-    *,
-    model: Optional[str] = None,
-    usage: Optional[Dict[str, int]] = None,
-) -> None:
-    """Update the current Langfuse generation with usage, model, and cost_details so cost is shown."""
-    if not usage and not model:
-        return
-    kwargs = _build_usage_cost_kwargs(model, usage)
-    if not kwargs:
-        return
-    _debug = os.environ.get("LANGFUSE_DEBUG_COST", "").strip().lower() in ("1", "true", "yes")
-
-    try:
-        # 1) v2 API: langfuse_context.update_current_observation(...) – required for cost with @observe in SDK < 3
-        for module_path in ("langfuse.decorators", "langfuse.context"):
-            try:
-                import importlib
-                mod = importlib.import_module(module_path)
-                ctx = getattr(mod, "langfuse_context", None)
-                if ctx is None:
-                    continue
-                update_fn = getattr(ctx, "update_current_observation", None)
-                if update_fn and callable(update_fn):
-                    update_fn(**kwargs)
-                    return
-            except Exception:
-                continue
-
-        from app.langfuse_ref import get_langfuse_client
-        client = get_langfuse_client()
-        if client is None:
-            if _debug:
-                logger.debug("Langfuse: no client; skipping usage/cost update")
-            return
-
-        # 2) Client method (v3: update_current_generation / update_current_observation)
-        update_fn = getattr(client, "update_current_generation", None) or getattr(
-            client, "update_current_observation", None
-        )
-        if update_fn and callable(update_fn):
-            update_fn(**kwargs)
-            return
-
-        # 3) Module-level (v3 may expose on langfuse module)
-        try:
-            import langfuse as lf
-            update_fn = getattr(lf, "update_current_generation", None) or getattr(lf, "update_current_observation", None)
-            if update_fn and callable(update_fn):
-                update_fn(**kwargs)
-                return
-        except Exception:
-            pass
-
-        # 4) Get current observation from client and call .update()
-        get_obs = getattr(client, "get_current_observation", None)
-        if callable(get_obs):
-            obs = get_obs()
-            if obs is not None and hasattr(obs, "update"):
-                obs.update(**kwargs)
-                return
-
-        # 5) Fallback: get current observation from context and call .update()
-        _update_current_observation_fallback(**kwargs)
-    except Exception as e:
-        if _debug:
-            logger.debug("Langfuse usage/cost update failed: %s", e, exc_info=True)
-        pass
-
-
-def _update_current_observation_fallback(**kwargs: Any) -> None:
-    """Try to update current observation via langfuse_context (if the SDK exposes it)."""
-    for module_path in ("langfuse.decorators", "langfuse.context"):
-        try:
-            import importlib
-            mod = importlib.import_module(module_path)
-            ctx = getattr(mod, "langfuse_context", None)
-            if ctx is None:
-                continue
-            obs = getattr(ctx, "get_current_observation", None)
-            if callable(obs):
-                obs = obs()
-            if obs is None:
-                obs = getattr(ctx, "current_observation", None)
-            if obs is not None and hasattr(obs, "update"):
-                obs.update(**kwargs)
-                return
-        except Exception:
-            continue
+    return decorator
 
 
 logger = logging.getLogger(__name__)
@@ -434,20 +195,6 @@ class OpenAIProvider(LLMProvider):
 
             choice = response.choices[0]
             message = choice.message
-
-            _update_current_generation_usage(
-                model=response.model,
-                usage=(
-                    {
-                        "prompt_tokens": response.usage.prompt_tokens,
-                        "completion_tokens": response.usage.completion_tokens,
-                        "total_tokens": response.usage.total_tokens,
-                    }
-                    if response.usage else None
-                ),
-            )
-
-            _flush_langfuse_background()
             return LLMResponse(
                 content=message.content or "",
                 tool_calls=self._parse_tool_calls(message.tool_calls),
@@ -522,10 +269,7 @@ class OpenAIProvider(LLMProvider):
                 if chunk.choices and chunk.choices[0].delta.content:
                     yield chunk.choices[0].delta.content
         finally:
-            if stream_usage or stream_model:
-                _update_current_generation_usage(model=stream_model or self.model, usage=stream_usage)
             self._release_concurrency()
-            _flush_langfuse_background()
 
     @observe(name="openai_embed", as_type="generation")
     async def embed(
@@ -539,17 +283,6 @@ class OpenAIProvider(LLMProvider):
             input=texts,
         )
         resp_model = getattr(response, "model", None) or self.embedding_model
-        if getattr(response, "usage", None):
-            u = response.usage
-            usage_dict = {
-                "prompt_tokens": getattr(u, "prompt_tokens", 0) or getattr(u, "total_tokens", 0),
-                "completion_tokens": 0,
-                "total_tokens": getattr(u, "total_tokens", 0) or getattr(u, "prompt_tokens", 0),
-            }
-        else:
-            usage_dict = None
-        _update_current_generation_usage(model=resp_model, usage=usage_dict)
-        _flush_langfuse_background()
         return [item.embedding for item in response.data]
 
     def count_tokens(self, text: str) -> int:

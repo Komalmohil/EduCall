@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { LogOut } from 'lucide-react'
 
-const SITE_TITLE = 'AI Voice Agent'
+const SITE_TITLE = 'EduCall'
 
 export default function Header() {
   const [user, setUser] = useState<{ role: string; name?: string } | null>(null)
@@ -49,7 +49,7 @@ export default function Header() {
                     ? '/admin'
                     : user.role === 'supervisor'
                       ? '/supervisor'
-                      : '/agent/queue'
+                      : '/counselor/queue'
                 }
                 className="text-gray-600 hover:text-primary-600 font-medium transition-colors"
               >
@@ -57,7 +57,7 @@ export default function Header() {
                   ? 'Admin Console'
                   : user.role === 'supervisor'
                     ? 'Supervisor Console'
-                    : 'Agent Console'}
+                    : 'Counselor console'}
               </Link>
               <button
                 type="button"

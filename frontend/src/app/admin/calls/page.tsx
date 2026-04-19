@@ -146,7 +146,7 @@ export default function CallsPage() {
           Test web voice (no phone required)
         </h3>
         <p className="text-sm text-gray-500 mb-4">
-          Simulate the website voice call: AI handles the call in the browser. No lead or phone number needed. Speak after the greeting; the AI will respond.
+          Simulate the website voice call: AI handles the call in the browser. No student record or phone number needed. Speak after the greeting; the AI will respond.
         </p>
         <a
           href="/?voice=1"
@@ -166,14 +166,14 @@ export default function CallsPage() {
           Test outbound voice call (phone)
         </h3>
         <p className="text-sm text-gray-500 mb-4">
-          Start an outbound AI call to a lead&apos;s phone (Twilio required). Choose which bot handles the call—each bot answers only from its own knowledge base. The person on the phone will hear one consistent voice (e.g. &quot;Hi, this is Alex from Signity Solutions&quot;) and get answers only from that bot&apos;s documents; they don&apos;t see or choose a bot. Add a lead with a phone number in Leads first if needed.
+          Start an outbound AI call to a student&apos;s phone (Twilio required). Choose which bot handles the call—each bot answers only from its own knowledge base. The person on the phone will hear one consistent voice and get answers only from that bot&apos;s documents; they don&apos;t see or choose a bot. Add a student with a phone number under Students first if needed.
         </p>
         {leadsWithPhone.length === 0 ? (
           <div className="flex items-center gap-2 text-amber-700 bg-amber-50 rounded-lg px-4 py-3">
             <Phone size={18} />
-            <span className="text-sm">No leads with phone numbers.</span>
-            <Link href="/admin/leads" className="text-sm font-medium text-primary-600 hover:underline">
-              Add a lead →
+            <span className="text-sm">No students with phone numbers.</span>
+            <Link href="/admin/students" className="text-sm font-medium text-primary-600 hover:underline">
+              Add a student →
             </Link>
           </div>
         ) : (
@@ -202,13 +202,13 @@ export default function CallsPage() {
               )}
             </div>
             <div className="min-w-[200px]">
-              <label className="block text-xs font-medium text-gray-500 mb-1">Lead to call</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1">Student to call</label>
               <select
                 value={selectedLeadId}
                 onChange={(e: ChangeEvent<HTMLSelectElement>) => setSelectedLeadId(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 text-sm"
               >
-                <option value="">Select a lead...</option>
+                <option value="">Select a student...</option>
                 {leadsWithPhone.map((l: Lead) => (
                   <option key={l.id} value={l.id}>
                     {l.name} — {l.phone}

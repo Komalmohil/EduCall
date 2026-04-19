@@ -1,4 +1,6 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+import { getPublicApiUrl } from '@/lib/publicEnv'
+
+const API_URL = getPublicApiUrl()
 
 /** Headers for admin-scoped API calls (X-Admin-Id). Call from admin panel only. */
 export function getAdminHeaders(): Record<string, string> {
@@ -265,7 +267,7 @@ export async function createLead(data: LeadCreate): Promise<Lead> {
   })
   if (!response.ok) {
     const body = await response.text()
-    throw new Error(`Create lead failed (${response.status}): ${body || response.statusText}`)
+    throw new Error(`Create student failed (${response.status}): ${body || response.statusText}`)
   }
   return response.json()
 }
@@ -285,19 +287,19 @@ export async function getLeads(params?: {
   if (params?.date_to) searchParams.set('date_to', params.date_to)
 
   const response = await fetch(`${API_URL}/api/leads?${searchParams}`, { headers: getAdminHeaders() })
-  if (!response.ok) throw new Error('Failed to fetch leads')
+  if (!response.ok) throw new Error('Failed to fetch students')
   return response.json()
 }
 
 export async function getLead(id: string): Promise<Lead> {
   const response = await fetch(`${API_URL}/api/leads/${id}`, { headers: getAdminHeaders() })
-  if (!response.ok) throw new Error('Failed to fetch lead')
+  if (!response.ok) throw new Error('Failed to fetch student')
   return response.json()
 }
 
 export async function getLeadDetails(id: string): Promise<Lead> {
   const response = await fetch(`${API_URL}/api/leads/${id}/details`, { headers: getAdminHeaders() })
-  if (!response.ok) throw new Error('Failed to fetch lead details')
+  if (!response.ok) throw new Error('Failed to fetch student details')
   return response.json()
 }
 
@@ -319,7 +321,7 @@ export async function qualifyLead(leadId: string, updateLead: boolean = true): P
 
 export async function getLeadStats(): Promise<any> {
   const response = await fetch(`${API_URL}/api/leads/stats/overview`, { headers: getAdminHeaders() })
-  if (!response.ok) throw new Error('Failed to fetch lead stats')
+  if (!response.ok) throw new Error('Failed to fetch student stats')
   return response.json()
 }
 
@@ -334,7 +336,7 @@ export async function deleteLead(id: string): Promise<void> {
     throw new Error(msg)
   }
   if (!response.ok) {
-    let detail = 'Failed to delete lead'
+    let detail = 'Failed to delete student'
     try {
       const body = await response.json()
       if (body?.detail) detail = typeof body.detail === 'string' ? body.detail : body.detail?.message || detail
@@ -449,7 +451,7 @@ export interface Bot {
 
 export async function getLeadQualifyingCriteria(): Promise<LeadQualifyingCriterion[]> {
   const response = await fetch(`${API_URL}/api/admin/lead-qualifying-criteria`, { headers: getAdminHeaders() })
-  if (!response.ok) throw new Error('Failed to fetch lead qualifying criteria')
+  if (!response.ok) throw new Error('Failed to fetch admission criteria')
   return response.json()
 }
 

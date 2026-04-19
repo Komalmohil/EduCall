@@ -158,7 +158,7 @@ export default function SupervisorQualityPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Quality Scores</h1>
-          <p className="text-gray-500 mt-1">Agent performance and quality ratings</p>
+          <p className="text-gray-500 mt-1">Counselor performance and quality ratings</p>
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -178,7 +178,7 @@ export default function SupervisorQualityPage() {
         </div>
       </div>
 
-      {/* Agent Leaderboard */}
+      {/* Counselor leaderboard */}
       <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
         <div className="p-4 border-b">
           <h2 className="font-semibold text-gray-900 flex items-center gap-2">
@@ -190,7 +190,7 @@ export default function SupervisorQualityPage() {
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rank</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Agent</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Counselor</th>
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Conversations</th>
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Messages</th>
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Avg Rating</th>
@@ -285,7 +285,7 @@ export default function SupervisorQualityPage() {
                     <div className="flex items-center gap-4 text-sm text-gray-500">
                       <span className="flex items-center gap-1">
                         <User size={14} />
-                        Agent: {agents.find(a => a.id === rating.agent_id)?.name || 'Unknown'}
+                        Counselor: {agents.find(a => a.id === rating.agent_id)?.name || 'Unknown'}
                       </span>
                       <span className="flex items-center gap-1">
                         <MessageSquare size={14} />
@@ -343,13 +343,13 @@ export default function SupervisorQualityPage() {
             
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Agent</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Counselor</label>
                 <select
                   value={ratingForm.agent_id}
                   onChange={(e) => setRatingForm({ ...ratingForm, agent_id: e.target.value })}
                   className="w-full px-3 py-2 border rounded-lg"
                 >
-                  <option value="">Select agent...</option>
+                  <option value="">Select counselor...</option>
                   {agents.map(agent => (
                     <option key={agent.id} value={agent.id}>{agent.name}</option>
                   ))}

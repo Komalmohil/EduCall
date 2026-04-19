@@ -99,8 +99,8 @@ export default function SupervisorAgentsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Agent Monitoring</h1>
-          <p className="text-gray-500 mt-1">Real-time agent status and performance</p>
+          <h1 className="text-2xl font-bold text-gray-900">Counselor monitoring</h1>
+          <p className="text-gray-500 mt-1">Real-time counselor status and performance</p>
         </div>
         <button
           onClick={fetchAgents}
@@ -161,12 +161,12 @@ export default function SupervisorAgentsPage() {
         </div>
       )}
 
-      {/* Agents Table */}
+      {/* Counselors table */}
       <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
         <table className="w-full">
           <thead className="bg-gray-50 border-b">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Agent</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Counselor</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Active</th>
               <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Today</th>
@@ -260,7 +260,7 @@ export default function SupervisorAgentsPage() {
         </table>
       </div>
 
-      {/* Agent Detail Modal */}
+      {/* Counselor detail modal */}
       {selectedAgent && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-xl max-w-lg w-full p-6">

@@ -4,10 +4,7 @@ import logging
 from typing import Dict, Set
 
 from fastapi import WebSocket
-from sqlalchemy import select
-
-from app.db.database import AsyncSessionLocal
-from app.models.lead import Lead
+from app.db.database import get_mongo_db
 
 logger = logging.getLogger(__name__)
 
@@ -50,9 +47,9 @@ admin_leads_manager = AdminLeadsConnectionManager()
 async def notify_leads_updated_for_lead(lead_id: str) -> None:
     """Notify dashboards for the admin that owns this lead (no-op if lead missing / no admin)."""
     try:
-        async with AsyncSessionLocal() as db:
-            r = await db.execute(select(Lead.admin_id).where(Lead.id == lead_id))
-            admin_id = r.scalar_one_or_none()
+        db = get_mongo_db()
+        lead = await db["leads"].find_one({"id": lead_id}, projection={"admin_id": 1})
+        admin_id = (lead or {}).get("admin_id")
         if not admin_id:
             return
         await admin_leads_manager.broadcast(

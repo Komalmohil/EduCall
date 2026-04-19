@@ -3,8 +3,6 @@
 from typing import List, Dict, Any
 from dataclasses import dataclass
 
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-
 from app.config import settings
 
 
@@ -28,13 +26,71 @@ class DocumentChunker:
     ):
         self.chunk_size = chunk_size or settings.chunk_size
         self.chunk_overlap = chunk_overlap or settings.chunk_overlap
-        
-        self.splitter = RecursiveCharacterTextSplitter(
-            chunk_size=self.chunk_size,
-            chunk_overlap=self.chunk_overlap,
-            length_function=len,
-            separators=["\n\n", "\n", ". ", " ", ""],
-        )
+
+        if self.chunk_overlap >= self.chunk_size:
+            # Prevent infinite loops in overlap logic.
+            self.chunk_overlap = max(0, self.chunk_size // 4)
+
+        self._separators = ["\n\n", "\n", ". ", " ", ""]
+
+    def _split_text(self, text: str) -> List[str]:
+        """
+        A lightweight RecursiveCharacterTextSplitter-style implementation.
+        Prefer splitting on larger separators, then fallback to hard slicing.
+        """
+        if not text:
+            return []
+
+        max_len = int(self.chunk_size)
+        overlap = int(self.chunk_overlap)
+
+        def hard_chunks(s: str) -> List[str]:
+            out: List[str] = []
+            step = max(1, max_len - overlap)
+            i = 0
+            while i < len(s):
+                out.append(s[i : i + max_len])
+                i += step
+            return [c.strip() for c in out if c.strip()]
+
+        chunks: List[str] = []
+        remaining = [text]
+        for sep in self._separators:
+            next_remaining: List[str] = []
+            for part in remaining:
+                if len(part) <= max_len:
+                    chunks.append(part)
+                    continue
+                if sep == "":
+                    chunks.extend(hard_chunks(part))
+                    continue
+
+                pieces = part.split(sep)
+                buf = ""
+                for idx, piece in enumerate(pieces):
+                    candidate = (buf + (sep if buf else "") + piece) if piece else buf
+                    if len(candidate) <= max_len:
+                        buf = candidate
+                        continue
+
+                    if buf.strip():
+                        next_remaining.append(buf)
+                    buf = piece
+                if buf.strip():
+                    next_remaining.append(buf)
+            remaining = next_remaining
+            chunks = [c.strip() for c in chunks if c.strip()]
+            if not remaining:
+                break
+
+        # Some parts may still be > max_len if separators couldn't reduce them enough
+        final: List[str] = []
+        for c in chunks + remaining:
+            if len(c) <= max_len:
+                final.append(c.strip())
+            else:
+                final.extend(hard_chunks(c))
+        return [c for c in final if c]
 
     def chunk_text(
         self,
@@ -52,7 +108,7 @@ class DocumentChunker:
             List of Chunk objects
         """
         # Split into raw chunks
-        raw_chunks = self.splitter.split_text(text)
+        raw_chunks = self._split_text(text)
         
         chunks = []
         current_pos = 0

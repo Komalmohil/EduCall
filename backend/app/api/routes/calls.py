@@ -154,7 +154,7 @@ async def initiate_outbound_call(
         )
 
         # ----- Bolna AI path: use Bolna for outbound (STT/LLM/TTS handled by Bolna; KB from app) -----
-        # Prefer os.environ so Docker env_file is used; fallback to settings
+        # Prefer process env; fallback to settings
         from app.config import get_bolna_outbound_config
         use_bolna, bolna_key, bolna_agent, bolna_flag = get_bolna_outbound_config()
         if not use_bolna:

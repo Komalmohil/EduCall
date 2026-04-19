@@ -79,9 +79,9 @@ export default function AdminDashboard() {
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
-          title="Total Leads"
+          title="Total students"
           value={stats?.total_leads || 0}
-          subtext={`${stats?.leads_today || 0} today`}
+          subtext={`${stats?.leads_today || 0} new today`}
           icon={Users}
           color="blue"
         />
@@ -120,8 +120,8 @@ export default function AdminDashboard() {
               <Users className="text-primary-600" size={20} />
             </div>
             <div>
-              <div className="font-medium text-gray-900">Test Lead Form</div>
-              <div className="text-sm text-gray-500">Submit a test lead</div>
+              <div className="font-medium text-gray-900">Test inquiry form</div>
+              <div className="text-sm text-gray-500">Submit a sample student inquiry</div>
             </div>
           </a>
           

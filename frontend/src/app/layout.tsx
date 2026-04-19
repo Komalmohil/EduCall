@@ -6,8 +6,9 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'AI Voice Agent',
-  description: 'AI-powered voice and chat assistant for lead qualification',
+  title: 'EduCall — AI Voice + Chat Admissions Counseling',
+  description:
+    'EduCall is an AI voice and chat platform for admissions counseling: guide prospective students, answer program questions, and hand off to human counselors when needed.',
 }
 
 export default function RootLayout({

@@ -26,16 +26,16 @@ import DashboardChatWidget from '@/components/widget/DashboardChatWidget'
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/bots', label: 'Bots', icon: Bot },
-  { href: '/admin/agents', label: 'Human Agents', icon: Headphones },
+  { href: '/admin/agents', label: 'Counselors', icon: Headphones },
   { href: '/admin/knowledge-bases', label: 'Knowledge Bases', icon: Database },
   { href: '/admin/knowledge', label: 'Sources', icon: BookOpen },
-  { href: '/admin/leads', label: 'Leads', icon: Users },
+  { href: '/admin/students', label: 'Students', icon: Users },
   { href: '/admin/calendar', label: 'Calendar', icon: Calendar },
   { href: '/admin/chat-logs', label: 'Chat Logs', icon: MessageSquare },
   { href: '/admin/recordings', label: 'Recordings', icon: FileAudio },
-  { href: '/admin/fine-tuning', label: 'Fine-Tuning', icon: Sparkles },
-  { href: '/admin/playground', label: 'Playground', icon: Play },
-  { href: '/admin/integrations', label: 'Integrations', icon: Webhook },
+  // { href: '/admin/fine-tuning', label: 'Fine-Tuning', icon: Sparkles },
+  // { href: '/admin/playground', label: 'Playground', icon: Play },
+  // { href: '/admin/integrations', label: 'Integrations', icon: Webhook },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ]
 
@@ -108,7 +108,7 @@ export default function AdminLayout({
               <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center">
                 <span className="text-white font-bold">AI</span>
               </div>
-              <span className="font-semibold text-gray-900">Voice Agent</span>
+              <span className="font-semibold text-gray-900">EduCall</span>
             </Link>
             <button
               onClick={() => setSidebarOpen(false)}
@@ -152,12 +152,12 @@ export default function AdminLayout({
           {/* Footer */}
           <div className="p-4 border-t space-y-2">
             <a
-              href="/agent/login"
+              href="/counselor/login"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"
             >
-              Open Agent Panel →
+              Open counselor panel →
             </a>
             <Link
               href="/"

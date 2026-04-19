@@ -14,90 +14,90 @@ const FEATURES: Record<
   }
 > = {
   'smart-chat': {
-    title: 'Smart Chat',
+    title: 'Smart chat',
     icon: '💬',
     description:
-      'AI-powered chat with RAG-based knowledge retrieval for accurate answers.',
+      'AI chat grounded in your catalogs, policies, and FAQs so prospective students get trustworthy answers.',
     details: [
-      'Uses your knowledge bases to answer questions accurately.',
-      'Retrieval-augmented generation (RAG) keeps responses grounded in your data.',
-      'Works across web chat widget, embed, and API.',
+      'Uses your knowledge bases for programs, admissions, and campus life.',
+      'Retrieval-augmented generation (RAG) keeps answers aligned with your materials.',
+      'Works in the website widget, embeds, and internal tools.',
     ],
     longContent: [
-      'Our Smart Chat combines large language models with your own documents and knowledge bases. When a customer asks a question, the system retrieves the most relevant snippets and generates a precise, on-brand answer.',
-      'Deploy the chat widget on your website, embed it in your app, or use the API to power custom experiences. All conversations are logged and available in the admin console for review and improvement.',
+      'EduCall combines large language models with your own documents—viewbooks, requirement sheets, and policy PDFs. When a student asks about deadlines, prerequisites, or tuition, the assistant pulls the right passages and responds in clear language.',
+      'Deploy the chat widget on recruitment pages, embed it in your applicant portal, or connect via API. Conversations are logged so admissions can review trends and improve prompts over time.',
     ],
   },
   'voice-calling': {
-    title: 'Voice Calling',
+    title: 'Voice counseling',
     icon: '📞',
     description:
-      'Click-to-call functionality with real-time voice AI conversation.',
+      'Natural voice conversations for students who prefer to talk instead of type.',
     details: [
-      'Customers can start a call with one click from your website.',
-      'Real-time speech-to-text and text-to-speech for natural conversations.',
-      'Twilio-powered telephony with configurable numbers.',
+      'One-click voice from your website or campaigns.',
+      'Low-latency speech-to-text and text-to-speech tuned for clarity.',
+      'Twilio-backed telephony with numbers you control.',
     ],
     longContent: [
-      'Add a click-to-call button anywhere on your site. When a visitor clicks, they are connected to your AI voice agent in seconds. No app download or account required.',
-      'The conversation flows naturally with low latency. Our voice pipeline uses state-of-the-art STT and TTS so the AI feels responsive and human-like. You can customize the voice and language in Settings.',
+      'Add voice alongside chat so families can ask nuanced questions out loud. EduCall connects them to the same knowledge base as your text experience, keeping messaging consistent.',
+      'Counselors can take over from the queue when a conversation needs a human voice. Settings let you choose languages, voices, and escalation paths that match your institution.',
     ],
   },
-  'lead-qualification': {
-    title: 'Lead Qualification',
+  'admission-readiness': {
+    title: 'Admission readiness',
     icon: '✅',
     description:
-      'Automated qualification flow with intelligent question sequencing.',
+      'Structured criteria and scoring so your team sees which students are ready for the next step.',
     details: [
-      'Define qualifying criteria and scoring in the admin console.',
-      'AI asks the right questions in the right order to qualify leads.',
-      'Leads are captured and scored for your sales team.',
+      'Configure admission criteria and weighting in the admin console.',
+      'The assistant gathers the right details in a conversational flow.',
+      'Student records stay organized with transcripts and fit signals.',
     ],
     longContent: [
-      'Set up qualifying criteria, required fields, and scoring rules in the admin Leads section. The AI follows your flow and only asks relevant questions based on previous answers.',
-      'Every qualified lead is stored with full conversation history and score. Your team can filter, export, and follow up from the Leads dashboard or your CRM via integrations.',
+      'Define what “ready” means for your institution—GPA bands, program interest, geography, or custom fields. EduCall’s assistant follows your playbook and only asks what still matters based on prior answers.',
+      'Each record includes conversation history and qualification signals so counselors prioritize outreach. Export to your CRM or SIS, or trigger automated follow-up when a student hits your thresholds.',
     ],
   },
   'appointment-booking': {
-    title: 'Appointment Booking',
+    title: 'Campus and advisor visits',
     icon: '📅',
-    description: 'Seamless Google Calendar integration for scheduling meetings.',
+    description: 'Google Calendar scheduling for tours, advising blocks, and info sessions.',
     details: [
-      'AI can offer to book meetings during the conversation.',
-      'Google Calendar integration for availability and booking.',
-      'Reduces back-and-forth and no-shows with confirmed slots.',
+      'Offer slots when the conversation shows strong interest.',
+      'Google Calendar keeps availability accurate.',
+      'Fewer email threads and more confirmed visits.',
     ],
     longContent: [
-      'When the conversation reaches the right moment, the AI can suggest booking a meeting and share your availability. Connect your Google Calendar once in Settings.',
-      'The visitor picks a slot and receives confirmation. You get a calendar event and the lead is updated—no double-booking or manual back-and-forth.',
+      'When a student is ready to visit or meet an advisor, EduCall can surface real-time availability. Connect Google Calendar once in Settings and the assistant handles the rest.',
+      'Students receive confirmations instantly, and your team sees the booking tied to the student record—no double-booking or manual copy/paste.',
     ],
   },
   'human-escalation': {
-    title: 'Human Escalation',
+    title: 'Counselor handoff',
     icon: '👥',
-    description: 'Automatic transfer to human agents when needed.',
+    description: 'Escalate to a live counselor with full context when empathy or judgment is required.',
     details: [
-      'Escalation rules and handoff to live agents.',
-      'Context is passed so agents have full conversation history.',
-      'Queue and routing for your human agent team.',
+      'Rules for sensitive topics, VIP segments, or “talk to a person” requests.',
+      'Counselors inherit the full transcript and student metadata.',
+      'Queue views show who is waiting and how long they have been on hold.',
     ],
     longContent: [
-      'Define when to escalate: by topic, by customer request, or when the AI is unsure. When a handoff is triggered, the conversation is routed to your agent queue with full context.',
-      'Agents see the full transcript and can continue the conversation seamlessly. After the handoff, the AI can take over again or the call can stay with the agent—your choice.',
+      'Choose when to route chats or calls to humans—visa questions, financial hardship, or competitive programs are common triggers. EduCall packages the entire thread for the counselor who accepts.',
+      'After the handoff, counselors can pass control back to the AI for routine follow-ups, or keep the conversation human-led. You stay in control of the experience.',
     ],
   },
   'outbound-calls': {
-    title: 'Outbound Calls',
+    title: 'Outbound follow-up',
     icon: '📲',
-    description: 'AI-powered outbound calling for lead follow-up.',
+    description: 'Voice outreach that sounds like your front office, not a robocall.',
     details: [
-      'Trigger outbound calls from the admin or API.',
-      'Same voice AI for consistent follow-up and reminders.',
-      'Track call outcomes and update lead status.',
+      'Trigger calls from the admin console or your systems via API.',
+      'Same assistant persona as inbound experiences.',
+      'Statuses update automatically from call outcomes.',
     ],
     longContent: [
-      'Start outbound campaigns from the admin console or via API. Upload a list of leads, choose your bot and script, and the system places calls and captures outcomes.',
-      'Use the same voice and logic as your inbound flows so every touchpoint is consistent. Update lead status, schedule callbacks, or log notes automatically from the conversation.',
+      'Remind students about incomplete applications, event RSVPs, or document deadlines. EduCall places the call, captures disposition, and updates the student timeline.',
+      'Because outbound uses the same bots and knowledge as inbound, answers stay consistent with what students already heard on your website chat.',
     ],
   },
 }

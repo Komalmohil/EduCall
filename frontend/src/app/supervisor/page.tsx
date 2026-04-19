@@ -127,7 +127,7 @@ export default function SupervisorOverviewPage() {
         <div className="bg-white rounded-xl p-6 shadow-sm border">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">Agents Online</p>
+              <p className="text-sm text-gray-500">Counselors online</p>
               <p className="text-3xl font-bold text-gray-900 mt-1">
                 {availableAgents}/{agents.length}
               </p>
@@ -198,7 +198,7 @@ export default function SupervisorOverviewPage() {
       {/* Agent Status Grid */}
       <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
         <div className="p-4 border-b flex items-center justify-between">
-          <h2 className="font-semibold text-gray-900">Agent Status</h2>
+          <h2 className="font-semibold text-gray-900">Counselor status</h2>
           <Link
             href="/supervisor/agents"
             className="text-sm text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
@@ -210,7 +210,7 @@ export default function SupervisorOverviewPage() {
           <table className="w-full">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Agent</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Counselor</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
                 <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Active</th>
                 <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">Today</th>

@@ -228,9 +228,9 @@ export default function AgentsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Human Agents</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Counselors</h1>
           <p className="text-gray-500 mt-1">
-            Manage human agents who can take over conversations from AI bots
+            Manage counselors who can take over conversations from your admissions AI
           </p>
         </div>
         <button
@@ -238,7 +238,7 @@ export default function AgentsPage() {
           className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
         >
           <Plus size={20} />
-          Add Agent
+          Add counselor
         </button>
       </div>
 
@@ -250,7 +250,7 @@ export default function AgentsPage() {
               <Users className="w-5 h-5 text-blue-600" />
             </div>
             <div>
-              <p className="text-sm text-gray-500">Total Agents</p>
+              <p className="text-sm text-gray-500">Total counselors</p>
               <p className="text-xl font-semibold">{agents.length}</p>
             </div>
           </div>
@@ -296,13 +296,13 @@ export default function AgentsPage() {
         </div>
       </div>
 
-      {/* Agents Table */}
+      {/* Counselors table */}
       <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
         <table className="w-full">
           <thead className="bg-gray-50 border-b">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Agent
+                Counselor
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Contact
@@ -325,7 +325,7 @@ export default function AgentsPage() {
             {agents.length === 0 ? (
               <tr>
                 <td colSpan={6} className="px-6 py-12 text-center text-gray-500">
-                  No agents configured. Click "Add Agent" to create one.
+                  No counselors configured. Click &quot;Add counselor&quot; to create one.
                 </td>
               </tr>
             ) : (
@@ -446,7 +446,7 @@ export default function AgentsPage() {
           <div className="bg-white rounded-xl shadow-xl max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b">
               <h2 className="text-xl font-semibold">
-                {editingAgent ? 'Edit Agent' : 'Add New Agent'}
+                {editingAgent ? 'Edit counselor' : 'Add counselor'}
               </h2>
             </div>
             
@@ -549,7 +549,7 @@ export default function AgentsPage() {
                   className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                 >
                   {saving && <Loader2 size={16} className="animate-spin" />}
-                  {editingAgent ? 'Save Changes' : 'Create Agent'}
+                  {editingAgent ? 'Save changes' : 'Create counselor'}
                 </button>
               </div>
             </form>

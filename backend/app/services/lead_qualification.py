@@ -1,4 +1,4 @@
-"""Lead qualification engine: rule-based checks + OpenAI final decision.
+"""Admissions applicant qualification engine: rule-based checks + OpenAI final decision.
 
 Criteria checklist (in order):
 1. Valid phone — number must include country code (e.g. +91, +1) and at least 10 digits.
@@ -10,14 +10,23 @@ Criteria checklist (in order):
 import json
 import logging
 import re
+from dataclasses import dataclass
+from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Tuple
 
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
-
 from app.config import settings
-from app.models.lead import Lead, LeadStatus
-from app.models.lead_qualifying_criteria import LeadQualifyingCriterion
+from app.models.lead import LeadStatus
+
+
+@dataclass
+class LeadQualifyingCriterion:
+    key: str
+    label: str
+    options: List[str]
+    active: bool = True
+    sort_order: int = 0
+    rule_type: Optional[str] = None
+    lead_field: Optional[str] = None
 
 logger = logging.getLogger(__name__)
 
@@ -81,7 +90,7 @@ def _validate_email(email: Optional[str]) -> bool:
     return bool(re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", email.strip()))
 
 
-def _system_criteria_results(lead: Lead) -> List[Dict[str, Any]]:
+def _system_criteria_results(lead) -> List[Dict[str, Any]]:
     """
     Criteria checklist (evaluated first, in order):
     1. Valid phone (with country code in the number)
@@ -160,7 +169,7 @@ def _infer_lead_field(criterion: LeadQualifyingCriterion) -> Optional[str]:
 
 
 def _resolve_lead_value(
-    lead: Lead,
+    lead,
     criterion: LeadQualifyingCriterion,
     effective_lead_field: Optional[str] = None,
 ) -> Any:
@@ -199,7 +208,7 @@ def _resolve_lead_value(
 
 
 def _check_criterion(
-    lead: Lead,
+    lead,
     criterion: LeadQualifyingCriterion,
 ) -> Tuple[bool, Optional[str], Optional[Dict]]:
     """
@@ -261,12 +270,12 @@ def _check_criterion(
     return True, None, result
 
 
-def _build_lead_summary(lead: Lead) -> str:
-    """Build a short text summary of the lead for OpenAI."""
+def _build_lead_summary(lead) -> str:
+    """Build a short text summary of the inquiry for OpenAI."""
     parts = [
         f"Name: {lead.name}",
         f"Email: {lead.email}",
-        f"Company: {lead.company or '—'}",
+        f"Organization/Institution: {lead.company or '—'}",
         f"Country: {lead.country or '—'}",
     ]
     if lead.qualification_answers:
@@ -354,7 +363,7 @@ def _append_qualification_note(existing_notes: Optional[str], reason: Optional[s
     return note_line
 
 
-def _has_minimum_real_lead_signals(lead: Lead) -> bool:
+def _has_minimum_real_lead_signals(lead) -> bool:
     """
     Treat a lead as plausibly real when core identity is valid and there is at least
     some additional business/context signal beyond just phone+email.
@@ -378,7 +387,7 @@ def _has_minimum_real_lead_signals(lead: Lead) -> bool:
     return has_context
 
 
-def _should_override_openai_spam_rejection(lead: Lead, openai_decision: Dict[str, Any]) -> bool:
+def _should_override_openai_spam_rejection(lead, openai_decision: Dict[str, Any]) -> bool:
     """
     Guard against subjective false negatives from the model.
     If OpenAI says 'placeholder/spam' but deterministic checks and lead context
@@ -409,13 +418,13 @@ async def _openai_qualify(lead_summary: str, criteria_context: Optional[str] = N
 
     client = AsyncOpenAI(api_key=settings.openai_api_key)
     system = (
-        "You are a lead qualifier. Respond with a JSON object only (no markdown, no explanation), "
+        "You are an admissions counselor assistant evaluating whether an inquiry looks like a genuine prospective student "
+        "and is worth a counselor follow-up. Respond with a JSON object only (no markdown, no explanation), "
         "with exactly two keys: \"qualified\" (boolean) and \"reason\" (string). "
-        "qualified: true if the lead seems sales-ready and worth pursuing; false otherwise. "
+        "qualified: true if the inquiry appears genuine and has enough admissions intent/context for follow-up; false otherwise. "
         "reason: one short sentence explaining your decision. "
-        "Treat the lead as not qualified if any information looks spammy, fake, or placeholder "
-        "(e.g. example/test emails like @example.com, fake or test names, test companies, obviously nonsense description). "
-        "When disqualifying for that reason, say so in reason (e.g. 'Email or other details appear to be placeholder or spam.'). "
+        "Treat the inquiry as not qualified if any information looks spammy, fake, or placeholder "
+        "(e.g. example/test emails like @example.com, fake/test names, nonsense description). "
         "Do not treat a normal personal email address (such as Gmail) or a short but plausible real first name by itself as spam."
     )
     if criteria_context:
@@ -456,7 +465,7 @@ async def _openai_qualify(lead_summary: str, criteria_context: Optional[str] = N
 
 async def run_qualification(
     lead_id: str,
-    db: AsyncSession,
+    db,
     *,
     update_lead: bool = True,
 ) -> Dict[str, Any]:
@@ -466,32 +475,27 @@ async def run_qualification(
     If update_lead is True, sets lead.is_qualified_lead to "Yes" or "No".
     Status is not set to qualified (use is_qualified_lead + queued/calling/etc. for pipeline).
     """
-    result = await db.execute(select(Lead).where(Lead.id == lead_id))
-    lead = result.scalar_one_or_none()
-    if not lead:
+    lead_doc = await db["leads"].find_one({"id": lead_id})
+    if not lead_doc:
         return {
             "qualified": False,
             "reason": "Lead not found",
             "criteria_results": [],
             "openai_decision": None,
         }
+    lead = SimpleNamespace(**lead_doc)
 
     custom_fields: Dict[str, Any] = {}
     try:
-        from app.models.lead_integration import LeadIntegration
-
-        integration_result = await db.execute(
-            select(LeadIntegration).where(LeadIntegration.lead_id == lead_id)
-        )
-        integration = integration_result.scalar_one_or_none()
-        if integration and integration.custom_fields:
-            custom_fields = json.loads(integration.custom_fields)
+        integ = await db["lead_integrations"].find_one({"lead_id": lead_id}, projection={"custom_fields": 1})
+        if integ and integ.get("custom_fields"):
+            custom_fields = integ.get("custom_fields") if isinstance(integ.get("custom_fields"), dict) else json.loads(integ.get("custom_fields"))
     except Exception as e:
         logger.debug("Could not load custom fields for lead %s: %s", lead_id, e)
 
     if custom_fields:
         lead.qualification_answers = _merge_custom_fields_into_qualification_answers(
-            lead.qualification_answers or {},
+            getattr(lead, "qualification_answers", None) or {},
             custom_fields,
         )
 
@@ -500,11 +504,10 @@ async def run_qualification(
     # 0 = valid_phone, 1 = valid_email
     if not system_results[0]["passed"]:
         if update_lead:
-            lead.is_qualified_lead = "No"
-            if lead.status == LeadStatus.QUALIFIED:
-                lead.status = LeadStatus.CONTACTED
-            await db.commit()
-            await db.refresh(lead)
+            await db["leads"].update_one(
+                {"id": lead_id},
+                {"$set": {"is_qualified_lead": "No", "status": LeadStatus.CONTACTED.value}},
+            )
         reason = "Valid phone required: number must include country code (e.g. +91, +1) and at least 10 digits."
         return {
             "qualified": False,
@@ -514,11 +517,10 @@ async def run_qualification(
         }
     if not system_results[1]["passed"]:
         if update_lead:
-            lead.is_qualified_lead = "No"
-            if lead.status == LeadStatus.QUALIFIED:
-                lead.status = LeadStatus.CONTACTED
-            await db.commit()
-            await db.refresh(lead)
+            await db["leads"].update_one(
+                {"id": lead_id},
+                {"$set": {"is_qualified_lead": "No", "status": LeadStatus.CONTACTED.value}},
+            )
         reason = "Valid email required (format and genuine, no placeholder or spam)."
         return {
             "qualified": False,
@@ -529,15 +531,20 @@ async def run_qualification(
 
     # Load active criteria for this lead's admin (personalization: each admin has their own criteria)
     lead_admin_id = getattr(lead, "admin_id", None)
-    crit_result = await db.execute(
-        select(LeadQualifyingCriterion)
-        .where(
-            LeadQualifyingCriterion.active == True,
-            LeadQualifyingCriterion.admin_id == lead_admin_id,
+    criteria: List[LeadQualifyingCriterion] = []
+    cursor = db["lead_qualifying_criteria"].find({"active": True, "admin_id": lead_admin_id}).sort("sort_order", 1)
+    async for row in cursor:
+        criteria.append(
+            LeadQualifyingCriterion(
+                key=row.get("key") or "",
+                label=row.get("label") or (row.get("key") or ""),
+                options=row.get("options") or [],
+                active=bool(row.get("active", True)),
+                sort_order=int(row.get("sort_order") or 0),
+                rule_type=row.get("rule_type"),
+                lead_field=row.get("lead_field"),
+            )
         )
-        .order_by(LeadQualifyingCriterion.sort_order)
-    )
-    criteria = list(crit_result.scalars().all())
 
     criteria_results: List[Dict] = list(system_results)
     for c in criteria:
@@ -546,12 +553,16 @@ async def run_qualification(
         if not passed:
             # Persist result and return
             if update_lead:
-                lead.is_qualified_lead = "No"
-                if lead.status == LeadStatus.QUALIFIED:
-                    lead.status = LeadStatus.CONTACTED
-                lead.notes = _append_qualification_note(lead.notes, fail_reason)
-                await db.commit()
-                await db.refresh(lead)
+                await db["leads"].update_one(
+                    {"id": lead_id},
+                    {
+                        "$set": {
+                            "is_qualified_lead": "No",
+                            "status": LeadStatus.CONTACTED.value,
+                            "notes": _append_qualification_note(getattr(lead, "notes", None), fail_reason),
+                        }
+                    },
+                )
             return {
                 "qualified": False,
                 "reason": fail_reason or "Rule check failed",
@@ -578,13 +589,16 @@ async def run_qualification(
     reason = openai_decision.get("reason", "")
 
     if update_lead:
-        lead.is_qualified_lead = "Yes" if qualified else "No"
-        if not qualified and lead.status == LeadStatus.QUALIFIED:
-            # Legacy rows only; we no longer set status to qualified
-            lead.status = LeadStatus.CONTACTED
-        lead.notes = _append_qualification_note(lead.notes, reason)
-        await db.commit()
-        await db.refresh(lead)
+        await db["leads"].update_one(
+            {"id": lead_id},
+            {
+                "$set": {
+                    "is_qualified_lead": "Yes" if qualified else "No",
+                    "status": LeadStatus.CONTACTED.value,
+                    "notes": _append_qualification_note(getattr(lead, "notes", None), reason),
+                }
+            },
+        )
 
     logger.info(
         "Qualification result for lead %s: qualified=%s reason=%s openai_decision=%s",

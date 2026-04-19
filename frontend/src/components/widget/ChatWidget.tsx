@@ -224,7 +224,7 @@ export default function ChatWidget({ botId, embedMode = false, wsUrlOverride }: 
         setMessages(prev => [...prev, {
           id: Date.now().toString(),
           role: 'system',
-          content: message.message || (message.agent_name ? `You're now connected with ${message.agent_name}.` : 'A team member has joined the chat.'),
+          content: message.message || (message.agent_name ? `You're now connected with ${message.agent_name}.` : 'A counselor has joined the chat.'),
           timestamp: new Date(),
         }])
         break
@@ -349,7 +349,7 @@ export default function ChatWidget({ botId, embedMode = false, wsUrlOverride }: 
               <div className="min-w-0">
                 <h3 className="font-semibold truncate">AI Assistant</h3>
                 <p className="text-sm text-primary-200">
-                  {waitingForAgent ? 'Waiting for an agent...' : isInCall ? 'Voice Call Active' : isConnected ? 'Online' : 'Connecting...'}
+                  {waitingForAgent ? 'Waiting for a counselor...' : isInCall ? 'Voice call active' : isConnected ? 'Online' : 'Connecting...'}
                 </p>
               </div>
             </div>
@@ -433,7 +433,7 @@ export default function ChatWidget({ botId, embedMode = false, wsUrlOverride }: 
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     onKeyPress={handleKeyPress}
-                    placeholder={waitingForAgent ? 'Type a message for when the agent joins...' : 'Type your message...'}
+                    placeholder={waitingForAgent ? 'Type a message for when your counselor joins...' : 'Type your message...'}
                     className="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
                     disabled={!isConnected}
                   />

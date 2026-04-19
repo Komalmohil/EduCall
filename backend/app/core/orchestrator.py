@@ -69,11 +69,15 @@ class ConversationOrchestrator:
         
         # Qualification tracking
         self.qualification_data = conversation.qualification_data or {}
+        # Admissions qualification: keep fields generic enough to work across colleges/universities.
+        # These keys map to qualification_data and are later summarized in _generate_summary().
         self.qualification_questions = [
-            ("project_type", "What type of project are you looking to build?"),
-            ("timeline", "What's your expected timeline for this project?"),
-            ("budget_range", "Do you have a budget range in mind?"),
-            ("decision_maker", "Are you the decision maker for this project?"),
+            ("program_interest", "Which program are you interested in (course/degree and specialization, if any)?"),
+            ("intake", "Which intake/term are you aiming for (e.g., Fall 2026)?"),
+            ("education_level", "What is your current/most recent education (e.g., 12th grade, bachelor's, master's)?"),
+            ("graduation_year", "What year did you graduate (or when will you graduate)?"),
+            ("location_preference", "Which campus/location (or online) are you considering?"),
+            ("budget_range", "Do you have a budget range in mind for tuition and fees?"),
         ]
         self.current_question_index = conversation.qualification_step or 0
 
@@ -653,26 +657,24 @@ CRITICAL - This bot is embedded with a specific knowledge base. You MUST follow 
 5. If the user asks a general or broad question (e.g. \"What is X?\" or \"Tell me about X\") and the retrieved context only discusses a specific or narrow version (e.g. \"Java X\", \"Python X\", \"X in our product\"), do NOT present that as the answer to the general question. Use the fallback response or say you only have information about that specific aspect and ask if that helps. Never answer \"What is Testing?\" with only Java testing content unless the user asked about Java testing.
 6. Do NOT use your training data, general knowledge, or anything outside the tool result. Never answer about Python, Java, .NET, or any topic unless the retrieved context explicitly contains that answer. If in doubt, say: """ + fallback_text.replace('"', '\\"')
         else:
-            base_prompt = """You are a helpful AI assistant for a software consulting company. 
-Your role is to assist potential clients with information about our services, help qualify leads, and book appointments.
+            base_prompt = """You are a helpful AI admissions counselor assistant for an educational institution.
+Your role is to answer program/admissions questions from the knowledge base, qualify prospective students, and schedule counselor calls.
 
 Guidelines:
 - Be professional, friendly, and concise
 - Use the search_knowledge tool to find relevant information
-- You CAN and DO make bookings: when the user wants to schedule a meeting, consultation, or call, use the book_appointment tool. Never say you cannot book, don't have capability to book, or don't have access to schedule — you have the book_appointment tool and must use it.
-- Ask clarifying questions when needed (e.g. date, time, name, email for booking)
-- If you can't help with something else, offer to connect them with a team member
-- Always be honest if you don't know something
+- You CAN and DO make bookings: when the user wants to schedule a counseling call, campus visit, or application support meeting, use the book_appointment tool. Never say you cannot book — you have the book_appointment tool and must use it.
+- Ask clarifying questions when needed (e.g. preferred intake, program, date, time, name, email/phone for booking)
+- If you can't help with something else, offer to connect them with a human admissions counselor
+- If you don't know something and the knowledge base doesn't contain it, use the fallback response.
 
 Escalation to human agent:
 - When the user asks for a human, representative, or real person (e.g. "connect me to an agent", "get me a representative", "I want to talk to someone"), first confirm: e.g. "I'd be happy to connect you with a team member. Reply **Yes** to confirm and I'll transfer you." Do NOT call request_escalation until they confirm.
 - Only call the request_escalation tool after the user has clearly confirmed (e.g. "yes", "please", "confirm", "sure").
 
-Company Information:
-- We specialize in custom software development
-- Our expertise includes web apps, mobile apps, APIs, and AI solutions
-- We work with startups and enterprises
-- Typical project timelines are 2-6 months"""
+Admissions scope:
+- Programs, eligibility, fees/scholarships, deadlines, required documents, application steps
+- Guide students to the right program/intake and help them schedule a counselor call"""
 
         state_specific = ""
         
@@ -744,7 +746,7 @@ Company Information:
 
     def _is_qualification_complete(self) -> bool:
         """Check if all qualification questions have been answered."""
-        required_fields = ["project_type", "timeline"]
+        required_fields = ["program_interest", "intake"]
         return all(field in self.qualification_data for field in required_fields)
 
     # Consider chat inactive if no user message in this many hours (no escalation for stale chats)
@@ -969,28 +971,30 @@ Company Information:
         ])
         
         # Use LLM to generate summary
-        summary_prompt = f"""Analyze this conversation and extract key information:
+        summary_prompt = f"""Analyze this admissions conversation and extract key information:
 
 {transcript}
 
 Provide a JSON summary with these fields:
-- lead_intent: What the user was looking for
-- requirements: Any specific requirements mentioned
-- budget_signal: Any budget information
-- timeline: Any timeline mentioned
-- tech_needs: Technical requirements
-- risks: Any concerns or objections
-- next_steps: Recommended follow-up actions
+- applicant_intent: What the student is trying to achieve (program, goal, questions)
+- program_interest: Program / degree / specialization (if known)
+- intake: Target intake/term and year (if known)
+- education_background: Current/previous education + graduation year (if known)
+- eligibility_signals: Any test scores, GPA/percentage, prerequisites mentioned
+- budget_signal: Any tuition/fee budget information
+- location_preference: Campus/location/online preference (if mentioned)
+- concerns: Objections or concerns (fees, eligibility, deadlines, documents)
+- next_steps: Recommended follow-up actions (documents to collect, links, schedule counselor call)
 - overall_sentiment: positive/neutral/negative"""
 
         try:
-            from app.langfuse_ref import run_with_trace
+            from app.trace import run_with_trace
 
             response = await run_with_trace(
                 "agent_generate_summary",
                 metadata={"conversation_id": self._conversation_id},
                 coro=self.llm.generate([
-                    LLMMessage(role="system", content="You are a sales assistant. Analyze conversations and provide structured summaries in JSON format."),
+                    LLMMessage(role="system", content="You are an admissions counselor assistant. Analyze conversations and provide structured summaries in JSON format."),
                     LLMMessage(role="user", content=summary_prompt),
                 ]),
             )

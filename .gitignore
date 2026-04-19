@@ -63,7 +63,7 @@ frontend/node_modules/
 backend/.mypy_cache/
 backend/.ruff_cache/
 
-# Docker
+# Processes
 *.pid
 
 # Database

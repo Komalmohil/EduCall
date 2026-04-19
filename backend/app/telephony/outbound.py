@@ -33,7 +33,7 @@ from app.utils.admin_scope import resolve_admin_id_for_lead_and_bot
 
 
 def _use_bolna_for_outbound() -> bool:
-    """True if Bolna is enabled and configured for outbound calls. Prefers os.environ (Docker env_file)."""
+    """True if Bolna is enabled and configured for outbound calls. Prefers process env."""
     from app.config import get_bolna_outbound_config
     use_bolna, _key, _agent_id, _ = get_bolna_outbound_config()
     return use_bolna

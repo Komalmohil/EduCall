@@ -1,6 +1,7 @@
-"""RAG (Retrieval Augmented Generation) module."""
+"""RAG package.
 
-from app.rag.retriever import hybrid_search, semantic_search
-from app.rag.ingestion import process_source, process_uploaded_file
+Keep package init import-free to avoid side effects during Mongo-only startup paths.
+Import submodules directly where needed.
+"""
 
-__all__ = ["hybrid_search", "semantic_search", "process_source", "process_uploaded_file"]
+__all__ = []

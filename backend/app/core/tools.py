@@ -86,13 +86,25 @@ def get_conversation_tools() -> List[ToolDefinition]:
         ),
         ToolDefinition(
             name="store_qualification",
-            description="Store a qualification answer from the user. Use this to save information the user provides about their project needs.",
+            description="Store a qualification answer from the user. Use this to save information the user provides (program interest, intake, education background, budget, etc.).",
             parameters={
                 "type": "object",
                 "properties": {
                     "field": {
                         "type": "string",
                         "enum": [
+                            # Admissions keys (preferred)
+                            "program_interest",
+                            "intake",
+                            "education_level",
+                            "graduation_year",
+                            "gpa_or_percentage",
+                            "test_scores",
+                            "location_preference",
+                            "scholarship_interest",
+                            "application_stage",
+
+                            # Legacy keys (kept for backwards compatibility)
                             "project_type",
                             "timeline",
                             "budget_range",
@@ -164,12 +176,33 @@ async def execute_tool(
     lead_id = context.get("lead_id")
     
     if tool_name == "search_knowledge":
+        query = (arguments.get("query", "") or "").strip()
+        if not query:
+            return {"success": False, "message": "Empty query"}
+
+        # Mongo mode (no embeddings required): use URL KB keyword search.
+        # We detect Motor DB by attribute heuristics (collections via __getitem__).
+        if db is not None and hasattr(db, "__getitem__") and not hasattr(db, "execute"):
+            try:
+                from app.rag.url_kb import search_url_kb as _mongo_search
+                items = await _mongo_search(db, query=query, source="cblu", top_k=5)
+                if not items:
+                    return {"success": False, "message": "No relevant information found in URL knowledge base"}
+                # Format similar to SQL context blocks
+                context = "\n\n---\n\n".join(
+                    f"[Source {i+1}: {it.get('title') or it.get('url') or 'URL'}]\n{(it.get('content') or '')}"
+                    for i, it in enumerate(items)
+                )
+                return {"success": True, "context": context}
+            except Exception as e:
+                return {"success": False, "message": f"URL KB search failed: {str(e)[:120]}"}
+
+        # SQLAlchemy mode (original RAG pipeline)
         from sqlalchemy import select
         from app.rag.retriever import get_context_for_query
         from app.models.conversation import Conversation
         from app.models.bot import Bot
-        
-        query = arguments.get("query", "")
+
         # When conversation has a bot_id (e.g. embed), use only that bot's KBs; never search all KBs.
         knowledge_base_ids = None
         if db and conversation_id:
@@ -191,16 +224,10 @@ async def execute_tool(
         results = await get_context_for_query(
             query, db=db, knowledge_base_ids=knowledge_base_ids
         )
-        
+
         if results:
-            return {
-                "success": True,
-                "context": results,
-            }
-        return {
-            "success": False,
-            "message": "No relevant information found in knowledge base",
-        }
+            return {"success": True, "context": results}
+        return {"success": False, "message": "No relevant information found in knowledge base"}
     
     elif tool_name == "get_availability":
         from datetime import date, timedelta

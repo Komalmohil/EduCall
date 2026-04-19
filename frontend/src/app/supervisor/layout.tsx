@@ -45,13 +45,13 @@ export default function SupervisorLayout({
           setSupervisor(parsed)
           fetchAlerts()
         } else {
-          router.push('/agent/queue')
+          router.push('/counselor/queue')
         }
       } catch {
-        router.push('/agent/login')
+        router.push('/counselor/login')
       }
     } else {
-      router.push('/agent/login')
+      router.push('/counselor/login')
     }
   }, [router])
 
@@ -84,7 +84,7 @@ export default function SupervisorLayout({
 
   const handleLogout = () => {
     localStorage.removeItem('agent_info')
-    router.push('/agent/login')
+    router.push('/counselor/login')
   }
 
   const navItems = [
@@ -95,7 +95,7 @@ export default function SupervisorLayout({
     },
     {
       href: '/supervisor/agents',
-      label: 'Agents',
+      label: 'Counselors',
       icon: Users,
     },
     {
@@ -149,7 +149,7 @@ export default function SupervisorLayout({
               <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
                 <Eye className="text-white" size={18} />
               </div>
-              <span className="font-semibold">Supervisor</span>
+              <span className="font-semibold">EduCall</span>
             </Link>
             <button
               onClick={() => setSidebarOpen(false)}
@@ -211,10 +211,10 @@ export default function SupervisorLayout({
           {/* Footer */}
           <div className="p-4 border-t border-slate-700 space-y-2">
             <Link
-              href="/agent/queue"
+              href="/counselor/queue"
               className="flex items-center gap-2 text-sm text-slate-400 hover:text-white px-2"
             >
-              ← Agent Dashboard
+              ← Counselor dashboard
             </Link>
             <button
               onClick={handleLogout}

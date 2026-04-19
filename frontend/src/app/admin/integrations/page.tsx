@@ -140,7 +140,7 @@ export default function IntegrationsPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Integrations</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Create webhook URLs so external platforms (HubSpot, Typeform, Webflow, …) can send leads directly into your pipeline.
+            Create webhook URLs so external platforms (HubSpot, Typeform, Webflow, …) can send student inquiries directly into EduCall.
           </p>
         </div>
         <button
@@ -182,7 +182,7 @@ export default function IntegrationsPage() {
                 <input
                   value={createDesc}
                   onChange={e => setCreateDesc(e.target.value)}
-                  placeholder="e.g. Leads from the website contact form"
+                  placeholder="e.g. Website inquiry form"
                   className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
@@ -354,7 +354,8 @@ function IntegrationCard({
             <p className="text-xs text-gray-500 mt-0.5 truncate">{integration.description}</p>
           )}
           <p className="text-xs text-gray-400 mt-0.5">
-            {integration.total_received} lead{integration.total_received !== 1 ? 's' : ''} received
+            {integration.total_received}{' '}
+            {integration.total_received === 1 ? 'inquiry' : 'inquiries'} received
             {integration.last_received_at && ` · last ${new Date(integration.last_received_at).toLocaleDateString()}`}
           </p>
         </div>
@@ -502,7 +503,7 @@ function IntegrationCard({
               <div className={`mt-3 p-3 rounded-lg border text-xs ${testResult.would_succeed ? 'bg-green-50 border-green-200' : 'bg-yellow-50 border-yellow-200'}`}>
                 <div className="flex items-center gap-2 font-semibold mb-2">
                   {testResult.would_succeed
-                    ? <><CheckCircle className="w-4 h-4 text-green-600" /> <span className="text-green-700">Would create lead successfully</span></>
+                    ? <><CheckCircle className="w-4 h-4 text-green-600" /> <span className="text-green-700">Would create student record successfully</span></>
                     : <><XCircle className="w-4 h-4 text-yellow-600" /> <span className="text-yellow-700">Missing required fields: {testResult.missing_required.join(', ')}</span></>
                   }
                 </div>

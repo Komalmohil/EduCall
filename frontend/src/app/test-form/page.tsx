@@ -4,40 +4,41 @@ import { useRouter } from 'next/navigation'
 import { createLead, initiateOutboundCall } from '@/lib/api'
 import Header from '@/components/Header'
 
+/** Shown as admission-focused labels; field names match LeadCreate for the API. */
 const PROJECT_TYPES = [
-  'Web Application',
-  'Mobile App',
-  'API/Backend',
-  'Data/AI Solution',
-  'E-commerce',
+  'Undergraduate',
+  'Graduate / professional',
+  'Certificate or bootcamp',
+  'Online / hybrid',
+  'Transfer student',
   'Other',
 ]
 
 const BUDGET_RANGES = [
-  'Under $10k',
-  '$10k - $50k',
-  '$50k - $100k',
-  '$100k - $250k',
-  '$250k+',
-  'Not determined',
+  'Prefer not to say',
+  'Need financial aid overview',
+  'Merit scholarships',
+  'Employer sponsorship',
+  'Self-funded',
+  'Not sure',
 ]
 
 const TIMELINES = [
-  'Immediately',
-  '1-3 months',
-  '3-6 months',
-  '6+ months',
+  'Next intake (0–3 months)',
+  'Following term (3–6 months)',
+  'Next academic year',
+  'Exploring (12+ months)',
   'Not sure',
 ]
 
 const SERVICES = [
-  'Custom Development',
-  'UI/UX Design',
-  'Mobile Development',
-  'API Development',
-  'Cloud Infrastructure',
-  'AI/ML Solutions',
-  'Maintenance & Support',
+  'Campus tour',
+  'Program curriculum details',
+  'Application steps',
+  'Financial aid & scholarships',
+  'International student support',
+  'Housing / student life',
+  'Career outcomes',
 ]
 
 export default function TestFormPage() {
@@ -121,12 +122,18 @@ export default function TestFormPage() {
           const callRes = await initiateOutboundCall(lead.id, { force: true })
           const updatedLead = callRes?.lead
           const status = updatedLead?.status ?? 'contacted'
-          setTimeout(() => alert(`Call initiated. Lead status: ${status}. Check Admin → Leads to see the updated lead.`), 100)
+          setTimeout(
+            () =>
+              alert(
+                `Call initiated. Student status: ${status}. Open Admin → Students to see the updated record.`
+              ),
+            100
+          )
         } catch (callErr) {
           setTimeout(
             () =>
               alert(
-                `Lead created. Call could not be started: ${callErr instanceof Error ? callErr.message : 'Unknown error'}`
+                `Inquiry saved. Call could not be started: ${callErr instanceof Error ? callErr.message : 'Unknown error'}`
               ),
             100
           )
@@ -157,12 +164,12 @@ export default function TestFormPage() {
             </svg>
           </div>
           <h2 className="text-2xl font-bold text-gray-900 mb-2">
-            {treatAsRealLead ? 'Lead Submitted!' : 'Test Lead Submitted!'}
+            {treatAsRealLead ? 'Inquiry submitted!' : 'Test inquiry submitted!'}
           </h2>
           <p className="text-gray-600 mb-6">
             {treatAsRealLead
-              ? 'Your lead has been created and the call has been initiated automatically.'
-              : 'Your test lead has been created. Test leads are not called; use "Treat as real lead" below to test outbound calls.'}
+              ? 'Your student record was created and an outbound call was started automatically.'
+              : 'Your test inquiry was saved. Test records are not called; use “Treat as production inquiry” below to exercise outbound calls.'}
           </p>
           <div className="space-y-3">
             <button
@@ -185,10 +192,10 @@ export default function TestFormPage() {
               }}
               className="w-full px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors"
             >
-              Submit Another Test
+              Submit another test
             </button>
             <button
-              onClick={() => router.push('/admin/leads')}
+              onClick={() => router.push('/admin/students')}
               className="w-full px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
             >
               View in Admin
@@ -214,9 +221,9 @@ export default function TestFormPage() {
                 </svg>
                 <span className="text-sm font-semibold uppercase tracking-wide">Test mode</span>
               </div>
-              <h1 className="text-xl font-bold text-gray-900">Test Lead Form</h1>
+              <h1 className="text-xl font-bold text-gray-900">Test inquiry form</h1>
               <p className="text-sm text-gray-600 mt-1">
-                Submit a test lead to trigger the AI outbound calling flow.
+                Simulate a prospective student inquiry for EduCall—voice, chat, and outbound follow-up.
               </p>
             </div>
 
@@ -273,7 +280,7 @@ export default function TestFormPage() {
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Company
+                    School / organization
                   </label>
                   <input
                     type="text"
@@ -313,13 +320,13 @@ export default function TestFormPage() {
               </div>
             </div>
 
-            {/* Project Details */}
+            {/* Academic interest */}
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-4">Project Details</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">Academic interest</h3>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Project Type
+                    Program level
                   </label>
                   <select
                     name="project_type"
@@ -327,7 +334,7 @@ export default function TestFormPage() {
                     onChange={handleChange}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-black"
                   >
-                    <option value="">Select a project type</option>
+                    <option value="">Select program level</option>
                     {PROJECT_TYPES.map(type => (
                       <option key={type} value={type}>{type}</option>
                     ))}
@@ -337,7 +344,7 @@ export default function TestFormPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Budget Range
+                      Funding / aid focus
                     </label>
                     <select
                       name="budget_range"
@@ -345,7 +352,7 @@ export default function TestFormPage() {
                       onChange={handleChange}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-black"
                     >
-                      <option value="">Select budget range</option>
+                      <option value="">Select an option</option>
                       {BUDGET_RANGES.map(range => (
                         <option key={range} value={range}>{range}</option>
                       ))}
@@ -353,7 +360,7 @@ export default function TestFormPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Timeline
+                      Start timeline
                     </label>
                     <select
                       name="timeline"
@@ -361,7 +368,7 @@ export default function TestFormPage() {
                       onChange={handleChange}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-black"
                     >
-                      <option value="">Select timeline</option>
+                      <option value="">Select timing</option>
                       {TIMELINES.map(timeline => (
                         <option key={timeline} value={timeline}>{timeline}</option>
                       ))}
@@ -371,7 +378,7 @@ export default function TestFormPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Services Needed
+                    Topics of interest
                   </label>
                   <div className="grid grid-cols-2 gap-2">
                     {SERVICES.map(service => (
@@ -390,14 +397,14 @@ export default function TestFormPage() {
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Project Description
+                    Questions for admissions
                   </label>
                   <textarea
                     name="description"
                     value={formData.description}
                     onChange={handleChange}
                     rows={4}
-                    placeholder="Describe your project requirements..."
+                    placeholder="Programs you are considering, questions about requirements, campus visits…"
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"
                   />
                 </div>
@@ -411,13 +418,13 @@ export default function TestFormPage() {
                       className="w-4 h-4 text-primary-600 rounded focus:ring-primary-500"
                     />
                     <span className="text-sm font-medium text-gray-800">
-                      Treat as real lead (AI will call this number)
+                      Treat as production inquiry (AI may call this number)
                     </span>
                   </label>
                   <p className="text-xs text-gray-600 mt-1.5 ml-6">
                     {treatAsRealLead
-                      ? 'This lead will be eligible for outbound calls after qualification. Ensure Twilio is configured.'
-                      : 'Leave unchecked for test-only leads (no call will be placed).'}
+                      ? 'This record can receive outbound calls after qualification. Ensure Twilio is configured.'
+                      : 'Leave unchecked for sandbox-only records (no call will be placed).'}
                   </p>
                 </div>
               </div>
@@ -430,12 +437,12 @@ export default function TestFormPage() {
                 disabled={isSubmitting}
                 className="w-full px-6 py-3 bg-primary-600 text-white font-semibold rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
-                {isSubmitting ? 'Submitting...' : treatAsRealLead ? 'Submit Lead' : 'Submit Test Lead'}
+                {isSubmitting ? 'Submitting…' : treatAsRealLead ? 'Submit inquiry' : 'Submit test inquiry'}
               </button>
               <p className="text-sm text-gray-500 mt-2 text-center">
                 {treatAsRealLead
-                  ? 'Creates a real lead; the AI will call when scheduled (after qualification).'
-                  : 'Creates a test lead (no outbound call).'}
+                  ? 'Creates a production-ready record; calls follow your qualification rules.'
+                  : 'Creates a test record only (no outbound call).'}
               </p>
             </div>
             </form>

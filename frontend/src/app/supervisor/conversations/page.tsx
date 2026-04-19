@@ -233,7 +233,7 @@ export default function SupervisorConversationsPage() {
         {!data?.active?.length ? (
           <div className="p-8 text-center text-gray-500">
             <MessageSquare size={32} className="mx-auto mb-2 text-gray-400" />
-            <p>No active agent conversations</p>
+            <p>No active counselor conversations</p>
           </div>
         ) : (
           <div className="divide-y">
@@ -313,14 +313,14 @@ export default function SupervisorConversationsPage() {
               {selectedConv.assigned_agent_id ? 'Reassign' : 'Assign'} Conversation
             </h2>
             <p className="text-gray-500 mb-4">
-              Select an agent to handle this conversation.
+              Select a counselor to handle this conversation.
             </p>
             <select
               value={reassignAgentId}
               onChange={(e) => setReassignAgentId(e.target.value)}
               className="w-full px-3 py-2 border rounded-lg mb-4"
             >
-              <option value="">Select an agent...</option>
+              <option value="">Select a counselor...</option>
               {agents
                 .filter(a => a.id !== selectedConv.assigned_agent_id)
                 .map(agent => (
@@ -359,7 +359,7 @@ export default function SupervisorConversationsPage() {
               Send Whisper to {selectedConv.agent_name}
             </h2>
             <p className="text-gray-500 mb-4">
-              This message will only be visible to the agent, not the customer.
+              This message will only be visible to the counselor, not the student.
             </p>
             <textarea
               value={whisperContent}

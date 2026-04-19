@@ -1,15 +1,15 @@
-# AI Voice + Chat Lead Handling Platform
+# AI Voice + Chat Admissions Counseling Platform
 
-An AI-powered conversational platform for handling website chat, voice calls, lead qualification, appointment booking, and human escalation.
+An AI-powered conversational platform for handling website chat, voice calls, student admissions counseling, appointment booking, and human escalation.
 
 ## Features
 
 - **Website Chat Widget** - Embeddable floating chat with real-time AI responses
 - **Click-to-Call** - Browser-based voice calling with WebRTC
 - **RAG Knowledge Base** - Upload PDFs, docs, and websites for AI to learn from
-- **Lead Qualification** - Automated question flow to qualify prospects
-- **Appointment Booking** - Calendly integration for scheduling meetings
-- **Outbound AI Calls** - Automated calls to new leads via Twilio
+- **Admissions Intake Qualification** - Automated question flow to qualify prospective students
+- **Appointment Booking** - Schedule counselor calls / campus visits
+- **Outbound AI Calls** - Automated calls to new inquiries via Twilio/Bolna
 - **Human Escalation** - Transfer to managers with conference bridging
 - **Call Notes** - AI-generated summaries sent via email
 - **Admin Console** - Full management dashboard
@@ -44,7 +44,6 @@ An AI-powered conversational platform for handling website chat, voice calls, le
 
 ### Prerequisites
 
-- Docker & Docker Compose
 - Node.js 18+ (for local frontend development)
 - Python 3.11+ (for local backend development)
 
@@ -88,22 +87,17 @@ SMTP_PASSWORD=your-app-password
 ### 3. Start Services
 
 ```bash
-docker-compose up -d
+## Start your infra services (PostgreSQL/Redis/MinIO/LiveKit) separately,
+## then run backend + frontend locally.
 ```
 
-This starts:
-- PostgreSQL with pgvector (port 5432)
-- Redis (port 6379)
-- MinIO (ports 9000, 9001)
-- LiveKit (ports 7880-7882)
-- FastAPI Backend (port 8000)
-- Next.js Frontend (port 3000)
+This project no longer includes container configuration files; run services locally.
 
 ### 4. Access the Application
 
 - **Website**: http://localhost:3000
 - **Admin Console**: http://localhost:3000/admin
-- **Test Lead Form**: http://localhost:3000/test-form
+- **Test Admissions Form**: http://localhost:3000/test-form
 - **API Docs**: http://localhost:8000/docs
 - **MinIO Console**: http://localhost:9001
 
@@ -228,10 +222,8 @@ class AnthropicProvider(LLMProvider):
 
 ```
 AI Voice Agent/
-├── docker-compose.yml
 ├── .env.example
 ├── backend/
-│   ├── Dockerfile
 │   ├── requirements.txt
 │   └── app/
 │       ├── main.py
@@ -245,7 +237,6 @@ AI Voice Agent/
 │       ├── integrations/   # Calendly, email
 │       └── models/         # Database models
 └── frontend/
-    ├── Dockerfile
     ├── package.json
     └── src/
         ├── app/
@@ -261,27 +252,23 @@ AI Voice Agent/
 
 ### Database Connection Issues
 ```bash
-# Check PostgreSQL is running
-docker-compose ps postgres
-
-# View logs
-docker-compose logs postgres
+# Ensure MongoDB Atlas is reachable and MONGODB_URI/MONGODB_DB are correct
 ```
 
 ### Voice Not Working
 1. Ensure Deepgram and ElevenLabs keys are set
 2. Check browser microphone permissions
-3. Verify LiveKit is running: `docker-compose ps livekit`
+3. Verify LiveKit is running
 
 ### Chat Not Connecting
-1. Check backend is running: `docker-compose ps backend`
+1. Check backend is running
 2. Verify WebSocket connection in browser console
 3. Check CORS settings if using custom domain
 
 ### Knowledge Base Not Indexing
 1. Ensure OpenAI API key is valid
 2. Check document format (PDF, DOCX, TXT, MD)
-3. View backend logs: `docker-compose logs backend`
+3. View backend logs
 
 ## Production Deployment
 

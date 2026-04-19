@@ -292,7 +292,7 @@ export default function SupervisorSLAPage() {
                       {event.sla_type.replace(/_/g, ' ')}
                     </span>
                     <span className="text-gray-600">
-                      {event.agent_name || 'Unknown agent'}
+                      {event.agent_name || 'Unknown counselor'}
                     </span>
                   </div>
                   <p className="text-sm text-gray-500 mt-1">
@@ -337,7 +337,7 @@ export default function SupervisorSLAPage() {
                       {event.sla_type.replace(/_/g, ' ')}
                     </span>
                     <span className="text-gray-600">
-                      {event.agent_name || 'Unknown agent'}
+                      {event.agent_name || 'Unknown counselor'}
                     </span>
                   </div>
                   <p className="text-sm text-gray-500 mt-1">

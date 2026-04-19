@@ -1095,7 +1095,7 @@ class BrowserVoiceHandler:
         return None
 
     def _ffmpeg_path(self) -> Optional[str]:
-        """Return path to ffmpeg binary (PATH or /usr/bin/ffmpeg in Docker)."""
+        """Return path to ffmpeg binary (from PATH, with a common fallback)."""
         import shutil
         return shutil.which("ffmpeg") or ("/usr/bin/ffmpeg" if os.path.exists("/usr/bin/ffmpeg") else None)
 

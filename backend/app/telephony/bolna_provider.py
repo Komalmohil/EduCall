@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 def get_bolna_agent_id_for_bot(bot_id: Optional[str]) -> Optional[str]:
-    """Resolve Bolna agent UUID for our bot. Uses BOLNA_BOT_AGENT_IDS map or DEFAULT_BOLNA_AGENT_ID. Prefers os.environ so Docker env_file is used."""
+    """Resolve Bolna agent UUID for our bot. Uses BOLNA_BOT_AGENT_IDS map or DEFAULT_BOLNA_AGENT_ID."""
     import os
     default = (os.environ.get("DEFAULT_BOLNA_AGENT_ID") or "").strip() or getattr(settings, "default_bolna_agent_id", None)
     if not bot_id:

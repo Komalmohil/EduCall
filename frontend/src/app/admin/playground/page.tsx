@@ -322,10 +322,10 @@ export default function PlaygroundPage() {
                   Test voice call
                 </a>
                 <p className="text-xs text-gray-500 pl-6">
-                  Start an outbound call from Admin → Calls (add a lead with phone first).
+                  Start an outbound call from Admin → Calls (add a student with a phone number first).
                 </p>
                 <a
-                  href="/agent/login"
+                  href="/counselor/login"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 text-sm text-primary-600 hover:text-primary-700"

@@ -3,9 +3,25 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { LogIn, Loader2, Eye, EyeOff, CheckCircle } from 'lucide-react'
+import { LogIn, Loader2, Eye, EyeOff } from 'lucide-react'
+import { getPublicApiUrl } from '@/lib/publicEnv'
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000'
+/** Backend origin — defaults to http://127.0.0.1:8000 when NEXT_PUBLIC_API_URL is unset (.env.local / next.config). */
+const API_URL = getPublicApiUrl()
+
+const LOGIN_TIMEOUT_MS = 60_000
+
+function formatApiErrorDetail(detail: unknown): string {
+  if (detail == null) return 'Invalid credentials'
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) {
+    return detail
+      .map((e) => (typeof e === 'object' && e && 'msg' in e ? String((e as { msg?: string }).msg) : String(e)))
+      .filter(Boolean)
+      .join('; ')
+  }
+  return 'Invalid credentials'
+}
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -13,7 +29,6 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [loginSuccess, setLoginSuccess] = useState<{ role: string; redirect: () => void } | null>(null)
   const router = useRouter()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -21,52 +36,67 @@ export default function LoginPage() {
     setLoading(true)
     setError('')
 
+    const controller = new AbortController()
+    const t = setTimeout(() => controller.abort(), LOGIN_TIMEOUT_MS)
+
     try {
       const res = await fetch(`${API_URL}/api/agent/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
+        signal: controller.signal,
       })
 
-      if (!res.ok) {
-        const data = await res.json()
-        throw new Error(data.detail || 'Invalid credentials')
-      }
-
-      const data = await res.json()
-      const role = (data.role || 'agent').toLowerCase()
-
-      // Store user info for role-based redirect (admin_id for admin, agent_id for agent)
-      localStorage.setItem('agent_info', JSON.stringify({
-        agent_id: data.agent_id,
-        admin_id: data.admin_id,
-        name: data.name,
-        email: data.email,
-        role: data.role || 'agent',
-      }))
-
-      const redirect = () => {
-        setLoginSuccess(null)
-        if (role === 'admin') {
-          router.push('/admin')
-        } else {
-          router.push('/agent/queue')
+      const raw = await res.text()
+      let data: Record<string, unknown> = {}
+      if (raw) {
+        try {
+          data = JSON.parse(raw) as Record<string, unknown>
+        } catch {
+          throw new Error(
+            `Bad response from server (${res.status}). Is ${API_URL} the FastAPI backend?`
+          )
         }
       }
 
-      setLoginSuccess({
-        role: role === 'admin' ? 'Admin' : 'Agent',
-        redirect,
-      })
+      if (!res.ok) {
+        throw new Error(formatApiErrorDetail(data.detail) || `Login failed (${res.status})`)
+      }
+
+      const role = String(data.role || 'agent').toLowerCase()
+
+      localStorage.setItem(
+        'agent_info',
+        JSON.stringify({
+          agent_id: data.agent_id,
+          admin_id: data.admin_id,
+          name: data.name,
+          email: data.email,
+          role: data.role || 'agent',
+        })
+      )
+
+      if (role === 'admin') {
+        router.replace('/admin')
+      } else {
+        router.replace('/counselor/queue')
+      }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Invalid credentials')
+      if (err instanceof Error && err.name === 'AbortError') {
+        setError(
+          `No response from ${API_URL} after ${LOGIN_TIMEOUT_MS / 1000}s. Start the API: open a terminal, run: cd backend && python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000. Then open http://127.0.0.1:8000/health in a browser — it should show {"status":"healthy"}. If that hangs, check MongoDB (MONGODB_URI) in backend/.env.`
+        )
+      } else {
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Cannot reach the server. Start the API: cd backend && python -m uvicorn app.main:app --reload --port 8000'
+        )
+      }
     } finally {
+      clearTimeout(t)
       setLoading(false)
     }
-  }
-
-  const dismissPopup = () => {
-    loginSuccess?.redirect()
   }
 
   return (
@@ -78,39 +108,9 @@ export default function LoginPage() {
           </div>
           <h1 className="text-2xl font-bold text-gray-900">Sign in</h1>
           <p className="text-gray-500 mt-2">
-            Use your credentials. Login as <strong>Agent</strong> or <strong>Admin</strong> only (no supervisor).
+            Use your credentials. Sign in as <strong>Counselor</strong> or <strong>Admin</strong> on this page.
           </p>
         </div>
-
-        {/* Post-login popup: logged in as Agent/Admin, only 2 roles */}
-        {loginSuccess && (
-          <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
-            onClick={dismissPopup}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="login-success-title"
-          >
-            <div
-              className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 text-center"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="text-green-600" size={28} />
-              </div>
-              <h2 id="login-success-title" className="text-lg font-semibold text-gray-900">
-                Logged in as {loginSuccess.role}
-              </h2>
-              <button
-                type="button"
-                onClick={dismissPopup}
-                className="mt-5 w-full py-2.5 bg-primary-600 text-white rounded-lg font-medium hover:bg-primary-700 transition-colors"
-              >
-                Continue
-              </button>
-            </div>
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
@@ -177,7 +177,8 @@ export default function LoginPage() {
             ← Back to Home
           </Link>
           <p className="text-xs text-gray-400">
-            First time? Default admin: admin@example.com / Admin@123
+            API: {API_URL} — set <code className="text-gray-500">NEXT_PUBLIC_API_URL</code> in{' '}
+            <code className="text-gray-500">.env.local</code> to override
           </p>
         </div>
       </div>

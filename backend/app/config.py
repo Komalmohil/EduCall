@@ -130,8 +130,9 @@ class Settings(BaseSettings):
     # Comma-separated extra CORS origins (e.g. ngrok frontend: https://xxx.ngrok-free.app)
     cors_origins: Optional[str] = None
 
-    # Database (SQLite for local dev, PostgreSQL for production)
-    database_url: str = "sqlite:///./aivoice.db"
+    # MongoDB Atlas
+    mongodb_uri: Optional[str] = None
+    mongodb_db: str = "educall"
 
     # Redis (connection pooling; used for RAG and optional response cache to improve speed)
     redis_url: str = "redis://localhost:6379"
@@ -367,12 +368,6 @@ class Settings(BaseSettings):
     # If not set, timezone is auto-detected from server's public IP (via ip-api.com)
     business_hours_timezone: Optional[str] = None
 
-    # Langfuse (tracing / observability). Set LANGFUSE_ENABLED=false to disable (avoids latency when Langfuse API errors).
-    langfuse_enabled: bool = False
-    langfuse_secret_key: Optional[str] = None
-    langfuse_public_key: Optional[str] = None
-    langfuse_base_url: Optional[str] = None
-
     # Lead webhook (external platforms: HubSpot, Zoho). If set, incoming webhook must send matching secret (header or query).
     lead_webhook_secret_hubspot: Optional[str] = None
     lead_webhook_secret_zoho: Optional[str] = None
@@ -381,7 +376,7 @@ class Settings(BaseSettings):
         # Load .env from project root (one level above backend/) — unified single .env
         env_file = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), ".env")
         case_sensitive = False
-        extra = "ignore"  # Ignore env vars not on the model (e.g. POSTGRES_USER for Docker)
+        extra = "ignore"  # Ignore env vars not on the model
 
 
 def _effective_business_timezone(settings_instance: Settings) -> str:

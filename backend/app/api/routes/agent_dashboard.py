@@ -516,7 +516,7 @@ async def pass_control(
         try:
             from app.api.websocket import agent_manager, manager
             from app.core.orchestrator import ConversationOrchestrator
-            from app.langfuse_ref import run_with_trace
+            from app.trace import run_with_trace
             from app.llm.base import Message as LLMMessage
 
             async def send_to_user(msg: dict):

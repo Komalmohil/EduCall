@@ -13,7 +13,7 @@ function getConsoleEntry(): { href: string; label: string } {
     const info = JSON.parse(raw)
     if (info.role === 'admin') return { href: '/admin', label: 'Admin Console →' }
     if (info.role === 'supervisor') return { href: '/supervisor', label: 'Supervisor Console →' }
-    if (info.agent_id) return { href: '/agent/queue', label: 'Agent Console →' }
+    if (info.agent_id) return { href: '/counselor/queue', label: 'Counselor console →' }
   } catch {
     /* ignore */
   }
@@ -38,13 +38,15 @@ export default function Home() {
       {/* Hero Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
         <div className="text-center">
+          <p className="text-sm font-semibold uppercase tracking-wide text-primary-600 mb-2">EduCall</p>
           <h1 className="text-4xl font-extrabold text-gray-900 sm:text-5xl md:text-6xl">
-            <span className="block">AI-Powered</span>
-            <span className="block text-primary-600">Voice & Chat Assistant</span>
+            <span className="block">Admissions counseling</span>
+            <span className="block text-primary-600">by voice and chat</span>
           </h1>
           <p className="mt-3 max-w-md mx-auto text-base text-gray-500 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl">
-            Experience the future of customer engagement. Our AI assistant can help answer questions, 
-            qualify leads, and schedule meetings - all through natural conversation.
+            AI Voice + Chat Admissions Counseling Platform. Help prospective students explore programs,
+            get answers from your knowledge base, and connect with a counselor when they are ready—all in
+            one natural conversation.
           </p>
           
           <div className="mt-10 flex justify-center gap-4">
@@ -58,7 +60,7 @@ export default function Home() {
               href="/test-form"
               className="px-8 py-3 bg-white text-primary-600 rounded-lg font-semibold border-2 border-primary-600 hover:bg-primary-50 transition-colors"
             >
-              Test Lead Form
+              Test inquiry form
             </a>
           </div>
         </div>
@@ -69,38 +71,38 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <FeatureCard
             slug="smart-chat"
-            title="Smart Chat"
-            description="AI-powered chat with RAG-based knowledge retrieval for accurate answers."
+            title="Smart chat"
+            description="RAG-powered answers grounded in catalogs, policies, and FAQs so students get accurate guidance."
             icon="💬"
           />
           <FeatureCard
             slug="voice-calling"
-            title="Voice Calling"
-            description="Click-to-call functionality with real-time voice AI conversation."
+            title="Voice counseling"
+            description="Students can talk with your AI assistant in real time—ideal for quick questions and warm handoffs."
             icon="📞"
           />
           <FeatureCard
-            slug="lead-qualification"
-            title="Lead Qualification"
-            description="Automated qualification flow with intelligent question sequencing."
+            slug="admission-readiness"
+            title="Admission readiness"
+            description="Structured prompts and criteria help you see which students are a strong fit—before a counselor spends time."
             icon="✅"
           />
           <FeatureCard
             slug="appointment-booking"
-            title="Appointment Booking"
-            description="Seamless Google Calendar integration for scheduling meetings."
+            title="Campus and advisor visits"
+            description="Offer tours or one-on-one advising slots with Google Calendar—fewer emails, more confirmed conversations."
             icon="📅"
           />
           <FeatureCard
             slug="human-escalation"
-            title="Human Escalation"
-            description="Automatic transfer to human agents when needed."
+            title="Counselor handoff"
+            description="Escalate to a live counselor with full transcript context when topics need a human touch."
             icon="👥"
           />
           <FeatureCard
             slug="outbound-calls"
-            title="Outbound Calls"
-            description="AI-powered outbound calling for lead follow-up."
+            title="Outbound follow-up"
+            description="Reach students who started an inquiry with consistent, policy-aware voice outreach."
             icon="📲"
           />
         </div>
